@@ -21,14 +21,18 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProfileResponse register(@Valid @RequestBody ProfileRequest request) {
 
+        System.out.println("============== REGISTER CONTROLLER HIT ==============");
+
         // Save the user first
         ProfileResponse response = profileService.createProfile(request);
 
         // Try to send welcome email, but don't fail registration if email fails
         try {
             emailService.sendWelcomeEmail(response.getEmail(), response.getName());
+            System.out.println("Welcome email sent successfully.");
         } catch (Exception e) {
-            System.out.println("Welcome email could not be sent: " + e.getMessage());
+            System.out.println("Welcome email could not be sent.");
+            e.printStackTrace();
         }
 
         return response;
