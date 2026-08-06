@@ -7,8 +7,8 @@ import in.manohar.authify.service.ProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.CurrentSecurityContext;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.CurrentSecurityContext;
 
 @RestController
 @RequiredArgsConstructor
@@ -21,26 +21,43 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProfileResponse register(@Valid @RequestBody ProfileRequest request) {
 
-        System.out.println("============== REGISTER CONTROLLER HIT ==============");
+        System.out.println("=================================");
+        System.out.println("REGISTER CONTROLLER HIT");
+        System.out.println("Name  : " + request.getName());
+        System.out.println("Email : " + request.getEmail());
+        System.out.println("=================================");
 
-        // Save the user first
-        ProfileResponse response = profileService.createProfile(request);
-
-        // Try to send welcome email, but don't fail registration if email fails
         try {
-            emailService.sendWelcomeEmail(response.getEmail(), response.getName());
-            System.out.println("Welcome email sent successfully.");
-        } catch (Exception e) {
-            System.out.println("Welcome email could not be sent.");
-            e.printStackTrace();
-        }
 
-        return response;
+            System.out.println("STEP 1 - Calling createProfile()");
+            ProfileResponse response = profileService.createProfile(request);
+            System.out.println("STEP 2 - User saved successfully");
+
+            try {
+                System.out.println("STEP 3 - Sending welcome email");
+                emailService.sendWelcomeEmail(response.getEmail(), response.getName());
+                System.out.println("STEP 4 - Welcome email sent");
+            } catch (Exception e) {
+                System.out.println("EMAIL ERROR");
+                e.printStackTrace();
+            }
+
+            System.out.println("STEP 5 - Returning response");
+            return response;
+
+        } catch (Exception e) {
+
+            System.out.println("REGISTER ERROR");
+            e.printStackTrace();
+
+            throw e;
+        }
     }
 
     @GetMapping("/profile")
     public ProfileResponse getProfile(
             @CurrentSecurityContext(expression = "authentication?.name") String email) {
+
         return profileService.getProfile(email);
     }
 }
