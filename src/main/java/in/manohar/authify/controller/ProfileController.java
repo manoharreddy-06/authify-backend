@@ -20,13 +20,23 @@ public class ProfileController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ProfileResponse register(@Valid @RequestBody ProfileRequest request) {
+
+        // Save the user first
         ProfileResponse response = profileService.createProfile(request);
-        emailService.sendWelcomeEmail(response.getEmail(), response.getName());
+
+        // Try to send welcome email, but don't fail registration if email fails
+        try {
+            emailService.sendWelcomeEmail(response.getEmail(), response.getName());
+        } catch (Exception e) {
+            System.out.println("Welcome email could not be sent: " + e.getMessage());
+        }
+
         return response;
     }
 
     @GetMapping("/profile")
-    public ProfileResponse getProfile(@CurrentSecurityContext(expression = "authentication?.name") String email) {
+    public ProfileResponse getProfile(
+            @CurrentSecurityContext(expression = "authentication?.name") String email) {
         return profileService.getProfile(email);
     }
 }
